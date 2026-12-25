@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid Glass Digital Watch Widget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: "Syne", "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-text: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --num-weight: 700;
+    --num-track: -0.055em;
+    --num-size-m: 62px;
+    --num-size-s: 34px;
+    --num-gradient: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.92) 52%, rgba(196, 232, 255, 0.72) 100%);
+
+    /* Theme variables: Dark default */
+    --ui-bg: #0b0d12;
+    --ui-surface: rgba(255, 255, 255, 0.08);
+    --ui-border: rgba(255, 255, 255, 0.14);
+    --ui-text: #f5f7fb;
+    --ui-muted: rgba(245, 247, 251, 0.62);
+    --ui-pill-active: rgba(255, 255, 255, 0.22);
+
+    /* Widget Glass Tokens: Dark */
+    --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.13) 100%);
+    --glass-fill-small: linear-gradient(150deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 55%, rgba(255, 255, 255, 0.14) 100%);
+    --glass-border-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.18) 32%, rgba(160, 215, 255, 0.16) 58%, rgba(255, 255, 255, 0.45) 100%);
+    --glass-shadow: 0 28px 60px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -1px 1px rgba(255, 255, 255, 0.14);
+    --glass-text: #ffffff;
+    --glass-text-soft: rgba(255, 255, 255, 0.76);
+    --glass-text-dim: rgba(255, 255, 255, 0.56);
+    --glass-chip-bg: rgba(255, 255, 255, 0.14);
+    --glass-chip-border: rgba(255, 255, 255, 0.26);
+    --glass-track: rgba(255, 255, 255, 0.16);
+    --glass-accent: #7ce0ff;
+    --glass-accent-2: #c9a7ff;
+    --glass-sheen: rgba(255, 255, 255, 0.28);
+    --icon-bg: rgba(255, 255, 255, 0.16);
+    --icon-border: rgba(255, 255, 255, 0.25);
+    --dock-bg: rgba(255, 255, 255, 0.14);
+  }
+
+  body.light-mode {
+    --ui-bg: #eef2f7;
+    --ui-surface: rgba(255, 255, 255, 0.72);
+    --ui-border: rgba(15, 23, 42, 0.10);
+    --ui-text: #0f172a;
+    --ui-muted: rgba(15, 23, 42, 0.58);
+    --ui-pill-active: rgba(15, 23, 42, 0.11);
+
+    /* Widget Glass Tokens: Light */
+    --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.48) 100%);
+    --glass-fill-small: linear-gradient(150deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 55%, rgba(255, 255, 255, 0.52) 100%);
+    --glass-border-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.48) 35%, rgba(120, 170, 255, 0.35) 64%, rgba(255, 255, 255, 0.85) 100%);
+    --glass-shadow: 0 24px 54px rgba(15, 23, 42, 0.18), 0 6px 18px rgba(15, 23, 42, 0.10), inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.45);
+    --glass-text: #0d1321;
+    --glass-text-soft: rgba(13, 19, 33, 0.72);
+    --glass-text-dim: rgba(13, 19, 33, 0.52);
+    --glass-chip-bg: rgba(255, 255, 255, 0.46);
+    --glass-chip-border: rgba(255, 255, 255, 0.78);
+    --glass-track: rgba(13, 19, 33, 0.11);
+    --glass-accent: #007aff;
+    --glass-accent-2: #6d5dfc;
+    --glass-sheen: rgba(255, 255, 255, 0.58);
+    --icon-bg: rgba(255, 255, 255, 0.48);
+    --icon-border: rgba(255, 255, 255, 0.72);
+    --dock-bg: rgba(255, 255, 255, 0.40);
+    --num-gradient: linear-gradient(180deg, #0b1220 0%, #1c2742 58%, #3c4d70 100%);
+  }
+
+  /* Premium Font Styles */
+  body.font-sculpt {
+    --font-display: "Syne", -apple-system, sans-serif;
+    --num-weight: 700;
+    --num-track: -0.055em;
+    --num-size-m: 60px;
+    --num-size-s: 32px;
+  }
+  body.font-editorial {
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --num-weight: 600;
+    --num-track: -0.02em;
+    --num-size-m: 74px;
+    --num-size-s: 42px;
+  }
+  body.font-minimal {
+    --font-display: "Space Grotesk", -apple-system, sans-serif;
+    --num-weight: 600;
+    --num-track: -0.05em;
+    --num-size-m: 64px;
+    --num-size-s: 36px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    font-family: var(--font-text);
+    background: var(--ui-bg);
+    color: var(--ui-text);
+    transition: background 0.4s ease, color 0.35s ease;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 28px;
+    gap: 20px;
+  }
+
+  /* Ambient Backdrop Wallpapers */
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    min-height: 460px;
+    border-radius: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 20px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .wallpaper {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: opacity 0.55s ease, filter 0.45s ease;
+  }
+
+  /* Wallpaper presets */
+  .wp-aurora {
+    background:
+      radial-gradient(62% 58% at 18% 20%, #3b82f6 0%, transparent 65%),
+      radial-gradient(56% 52% at 84% 24%, #a855f7 0%, transparent 62%),
+      radial-gradient(60% 56% at 72% 86%, #06b6d4 0%, transparent 60%),
+      radial-gradient(52% 48% at 24% 82%, #1d4ed8 0%, transparent 62%),
+      linear-gradient(140deg, #070b18 0%, #111827 50%, #091326 100%);
+  }
+
+  .wp-sunset {
+    background:
+      radial-gradient(58% 58% at 20% 24%, #ff6b6b 0%, transparent 62%),
+      radial-gradient(55% 52% at 82% 28%, #feca57 0%, transparent 60%),
+      radial-gradient(62% 56% at 62% 82%, #8b5cf6 0%, transparent 64%),
+      radial-gradient(52% 48% at 22% 80%, #ec4899 0%, transparent 62%),
+      linear-gradient(155deg, #2b1055 0%, #4a1942 52%, #1b1433 100%);
+  }
+
+  .wp-pearl {
+    background:
+      radial-gradient(60% 56% at 16% 18%, #bae6fd 0%, transparent 64%),
+      radial-gradient(54% 52% at 85% 24%, #e9d5ff 0%, transparent 62%),
+      radial-gradient(62% 58% at 76% 85%, #fecdd3 0%, transparent 62%),
+      radial-gradient(52% 52% at 22% 82%, #bbf7d0 0%, transparent 64%),
+      linear-gradient(140deg, #f8fafc 0%, #edf2f7 50%, #f1f5f9 100%);
+  }
+
+  .wp-emerald {
+    background:
+      radial-gradient(58% 56% at 20% 22%, #10b981 0%, transparent 62%),
+      radial-gradient(55% 52% at 82% 26%, #0ea5e9 0%, transparent 62%),
+      radial-gradient(58% 56% at 66% 84%, #14b8a6 0%, transparent 62%),
+      radial-gradient(48% 48% at 24% 80%, #064e3b 0%, transparent 60%),
+      linear-gradient(150deg, #04201c 0%, #0a2e36 52%, #071b24 100%);
+  }
+
+  /* Soft liquid light orbs behind the glass to sell optical refraction */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(28px);
+    opacity: 0.72;
+    pointer-events: none;
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .orb-1 {
+    width: 240px;
+    height: 240px;
+    background: rgba(124, 224, 255, 0.55);
+    top: 12%;
+    left: 22%;
+  }
+  .orb-2 {
+    width: 200px;
+    height: 200px;
+    background: rgba(196, 132, 255, 0.52);
+    bottom: 14%;
+    right: 22%;
+    animation-delay: -6s;
+  }
+  .orb-3 {
+    width: 150px;
+    height: 150px;
+    background: rgba(255, 168, 210, 0.42);
+    top: 46%;
+    left: 52%;
+    animation-delay: -11s;
+  }
+  body.light-mode .orb {
+    opacity: 0.60;
+    filter: blur(32px);
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(26px, -18px) scale(1.1); }
+  }
+
+  /* Phone Frame View */
+  .phone-scene {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 390px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 0;
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stage-wrap.mode-home .phone-frame {
+    width: 374px;
+    padding: 16px 18px 20px;
+    border-radius: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(0, 0, 0, 0.08);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 32px 68px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+  body.light-mode .stage-wrap.mode-home .phone-frame {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  }
+
+  .status-bar {
+    display: none;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 10px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--glass-text);
+    opacity: 0.9;
+    letter-spacing: -0.01em;
+  }
+  .stage-wrap.mode-home .status-bar {
+    display: flex;
+  }
+  .dynamic-island {
+    width: 84px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.85);
+  }
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* LIQUID GLASS WIDGET */
+  .widget-anchor {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 900px;
+  }
+
+  .glass-widget {
+    position: relative;
+    width: 338px;
+    max-width: 100%;
+    height: 162px;
+    border-radius: 30px;
+    padding: 20px 22px;
+    background: var(--glass-fill);
+    backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+    -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(1.06);
+    box-shadow: var(--glass-shadow);
+    color: var(--glass-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s ease,
+                transform 0.18s ease-out;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Optical specular rim border */
+  .glass-widget::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: var(--glass-border-rim);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Pointer-reactive caustic light sheen */
+  .glass-sheen {
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(circle at var(--mx, 28%) var(--my, 18%), var(--glass-sheen) 0%, transparent 46%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+    mix-blend-mode: soft-light;
+  }
+
+  /* Top curved liquid lens highlight */
+  .glass-lens {
+    position: absolute;
+    top: -42%;
+    left: -10%;
+    width: 120%;
+    height: 78%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 65%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  body.light-mode .glass-lens {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.08) 70%, transparent 100%);
+  }
+
+  /* Small Widget Variant (2x2) */
+  .glass-widget.size-small {
+    width: 164px;
+    height: 164px;
+    border-radius: 30px;
+    padding: 16px;
+    background: var(--glass-fill-small);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Medium Layout Content */
+  .layout-medium {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .glass-widget.size-small .layout-medium {
+    display: none;
+  }
+
+  .m-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .date-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--glass-text-soft);
+  }
+  .date-line .weekday {
+    color: var(--glass-text);
+    font-weight: 700;
+  }
+
+  .glass-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--glass-chip-bg);
+    border: 1px solid var(--glass-chip-border);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--glass-text-soft);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--glass-accent);
+    box-shadow: 0 0 8px var(--glass-accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .m-center {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px 0;
+  }
+
+  .time-hero {
+    font-family: var(--font-display);
+    font-size: var(--num-size-m);
+    line-height: 0.92;
+    font-weight: var(--num-weight);
+    letter-spacing: var(--num-track);
+    font-variant-numeric: tabular-nums lining-nums;
+    display: flex;
+    align-items: baseline;
+    background: var(--num-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.18));
+    transition: font-size 0.25s ease, letter-spacing 0.25s ease;
+  }
+  body.light-mode .time-hero {
+    filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.72));
+  }
+
+  .colon {
+    display: inline-block;
+    margin: 0 2px;
+    opacity: 0.9;
+    transform: translateY(-4px);
+    transition: opacity 0.25s ease;
+  }
+  .colon.dim {
+    opacity: 0.34;
+  }
+
+  .time-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 2px;
+    padding-bottom: 6px;
+  }
+  .ampm-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--glass-text-soft);
+  }
+  .sec-label {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--glass-text-dim);
+    line-height: 1.1;
+  }
+
+  .m-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sec-track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--glass-track);
+    overflow: hidden;
+  }
+  .sec-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--glass-accent) 0%, var(--glass-accent-2) 100%);
+    box-shadow: 0 0 10px var(--glass-accent);
+    transition: width 0.25s linear;
+  }
+  .m-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--glass-text-dim);
+    letter-spacing: 0.01em;
+  }
+
+  /* Small Layout Content (2x2) */
+  .layout-small {
+    display: none;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  .glass-widget.size-small .layout-small {
+    display: flex;
+  }
+
+  .small-ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  .ring-bg {
+    fill: none;
+    stroke: var(--glass-track);
+    stroke-width: 3.5;
+  }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear;
+  }
+  .small-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .small-day {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--glass-text-dim);
+  }
+  .small-time {
+    font-family: var(--font-display);
+    font-size: var(--num-size-s);
+    font-weight: var(--num-weight);
+    letter-spacing: var(--num-track);
+    line-height: 1.02;
+    font-variant-numeric: tabular-nums lining-nums;
+    background: var(--num-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .small-date {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--glass-text-soft);
+  }
+
+  /* Simulated App Icons in Home Screen mode */
+  .home-grid {
+    display: none;
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 16px;
+    padding: 4px 4px 0;
+  }
+  .stage-wrap.mode-home .home-grid {
+    display: grid;
+  }
+  .app-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .app-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: var(--icon-bg);
+    border: 1px solid var(--icon-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--glass-text);
+    opacity: 0.88;
+  }
+  .app-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--glass-text-soft);
+    letter-spacing: 0.01em;
+  }
+  .home-dock {
+    display: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 28px;
+    background: var(--dock-bg);
+    border: 1px solid var(--icon-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    justify-content: space-between;
+  }
+  .stage-wrap.mode-home .home-dock {
+    display: flex;
+  }
+
+  /* Widget label caption in studio mode */
+  .widget-caption {
+    position: relative;
+    z-index: 2;
+    margin-top: 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--glass-text-soft);
+    letter-spacing: 0.02em;
+    opacity: 0.82;
+    text-align: center;
+  }
+  .stage-wrap.mode-home .widget-caption {
+    display: none;
+  }
+
+  /* Controls Bar */
+  .controls-bar {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 22px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.12);
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ui-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover {
+    color: var(--ui-text);
+  }
+  .seg-btn.active {
+    background: var(--ui-pill-active);
+    color: var(--ui-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  .swatch-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 4px;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .swatch:hover {
+    transform: scale(1.12);
+  }
+  .swatch.active {
+    border-color: var(--ui-text);
+    transform: scale(1.1);
+  }
+  .sw-aurora { background: linear-gradient(135deg, #3b82f6, #a855f7, #06b6d4); }
+  .sw-sunset { background: linear-gradient(135deg, #ff6b6b, #feca57, #8b5cf6); }
+  .sw-pearl  { background: linear-gradient(135deg, #bae6fd, #e9d5ff, #fecdd3); }
+  .sw-emerald { background: linear-gradient(135deg, #10b981, #0ea5e9, #064e3b); }
+
+  /* Responsive polish */
+  @media (max-width: 480px) {
+    .stage-wrap {
+      min-height: 390px;
+      padding: 24px 12px;
+      border-radius: 28px;
+    }
+    .stage-wrap.mode-home .phone-frame {
+      width: 100%;
+      padding: 14px 12px 16px;
+      border-radius: 36px;
+    }
+    .glass-widget {
+      width: 100%;
+      max-width: 332px;
+      height: 152px;
+      padding: 18px;
+    }
+    .time-hero {
+      font-size: 54px;
+    }
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+    }
+  }
+</style>
+</head>
+<body class="font-sculpt">
+
+  <main class="stage-wrap mode-studio" id="stage">
+    <div class="wallpaper wp-aurora" id="wallpaper">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="phone-scene">
+      <div class="phone-frame">
+        <!-- Phone Status Bar (visible in Home Screen mode) -->
+        <div class="status-bar">
+          <span id="statusTime">11:17</span>
+          <div class="dynamic-island"></div>
+          <div class="status-icons" aria-hidden="true">
+            <svg width="14" height="10" viewBox="0 0 16 11" fill="currentColor">
+              <rect x="0" y="7" width="3" height="4" rx="1"/>
+              <rect x="4.3" y="5" width="3" height="6" rx="1"/>
+              <rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/>
+              <rect x="13" y="0" width="3" height="11" rx="1"/>
+            </svg>
+            <svg width="20" height="10" viewBox="0 0 22 11" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="1" y="1" width="17" height="9" rx="2.5" opacity="0.5"/>
+              <rect x="2.8" y="2.8" width="11.5" height="5.4" rx="1.2" fill="currentColor" stroke="none"/>
+              <path d="M20 3.5v4" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Liquid Glass Widget -->
+        <div class="widget-anchor">
+          <div class="glass-widget size-medium" id="widget" title="Move pointer to tilt glass · Click to toggle size">
+            <div class="glass-lens"></div>
+            <div class="glass-sheen" id="sheen"></div>
+
+            <!-- Medium (4x2) Layout -->
+            <div class="layout-medium">
+              <div class="m-top">
+                <div class="date-line">
+                  <span class="weekday" id="mWeekday">Thursday</span>
+                  <span id="mDate">Dec 24</span>
+                </div>
+                <div class="glass-chip">
+                  <span class="live-dot"></span>
+                  <span id="mZone">IST</span>
+                </div>
+              </div>
+
+              <div class="m-center">
+                <div class="time-hero">
+                  <span id="mHour">11</span><span class="colon" id="mColon">:</span><span id="mMin">17</span>
+                </div>
+                <div class="time-side">
+                  <span class="ampm-label" id="mAmpm">AM</span>
+                  <span class="sec-label" id="mSec">02</span>
+                </div>
+              </div>
+
+              <div class="m-bottom">
+                <div class="sec-track">
+                  <div class="sec-fill" id="secBar"></div>
+                </div>
+                <div class="m-meta">
+                  <span id="mDayProgress">Day 358 of 365</span>
+                  <span id="mGreeting">Good morning</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Small (2x2) Layout -->
+            <div class="layout-small">
+              <svg class="small-ring-svg" viewBox="0 0 164 164">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="var(--glass-accent)"/>
+                    <stop offset="100%" stop-color="var(--glass-accent-2)"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="82" cy="82" r="70"></circle>
+                <circle class="ring-fg" id="secRing" cx="82" cy="82" r="70" stroke-dasharray="439.82" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="small-content">
+                <span class="small-day" id="sDay">THU</span>
+                <span class="small-time" id="sTime">11:17</span>
+                <span class="small-date" id="sDate">Dec 24 · AM</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="widget-caption" id="caption">Medium (4×2) · Liquid Glass · Tap widget to switch size</p>
+
+        <!-- Simulated Home Screen Icons -->
+        <div class="home-grid" aria-hidden="true">
+          <div class="app-slot">
+            <div class="app-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+            </div>
+            <span class="app-label">Calendar</span>
+          </div>
+          <div class="app-slot">
+            <div class="app-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </div>
+            <span class="app-label">Weather</span>
+          </div>
+          <div class="app-slot">
+            <div class="app-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </div>
+            <span class="app-label">Photos</span>
+          </div>
+          <div class="app-slot">
+            <div class="app-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <span class="app-label">Settings</span>
+          </div>
+        </div>
+
+        <div class="home-dock" aria-hidden="true">
+          <div class="app-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 19a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.62 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.19a2 2 0 0 1 2.11-.45c.83.29 1.7.5 2.6.62A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div class="app-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="app-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div class="app-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="controls-bar" aria-label="Widget preview controls">
+    <div class="seg-group" role="group" aria-label="Widget size">
+      <button class="seg-btn active" data-size="medium">Medium (4×2)</button>
+      <button class="seg-btn" data-size="small">Small (2×2)</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Font style">
+      <button class="seg-btn active" data-font="sculpt">Sculpt</button>
+      <button class="seg-btn" data-font="editorial">Editorial</button>
+      <button class="seg-btn" data-font="minimal">Minimal</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Appearance">
+      <button class="seg-btn active" data-theme="dark">Dark</button>
+      <button class="seg-btn" data-theme="light">Light</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Clock format">
+      <button class="seg-btn active" data-format="12">12h</button>
+      <button class="seg-btn" data-format="24">24h</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Preview mode">
+      <button class="seg-btn active" data-view="studio">Studio</button>
+      <button class="seg-btn" data-view="home">Home Screen</button>
+    </div>
+
+    <div class="swatch-group" role="group" aria-label="Wallpaper tint">
+      <button class="swatch sw-aurora active" data-wp="wp-aurora" title="Aurora"></button>
+      <button class="swatch sw-sunset" data-wp="wp-sunset" title="Sunset Prism"></button>
+      <button class="swatch sw-pearl" data-wp="wp-pearl" title="Frosted Pearl"></button>
+      <button class="swatch sw-emerald" data-wp="wp-emerald" title="Emerald Mist"></button>
+    </div>
+  </nav>
+
+<script>
+  const stage = document.getElementById('stage');
+  const wallpaper = document.getElementById('wallpaper');
+  const widget = document.getElementById('widget');
+  const sheen = document.getElementById('sheen');
+  const caption = document.getElementById('caption');
+
+  const mWeekday = document.getElementById('mWeekday');
+  const mDate = document.getElementById('mDate');
+  const mZone = document.getElementById('mZone');
+  const mHour = document.getElementById('mHour');
+  const mColon = document.getElementById('mColon');
+  const mMin = document.getElementById('mMin');
+  const mAmpm = document.getElementById('mAmpm');
+  const mSec = document.getElementById('mSec');
+  const secBar = document.getElementById('secBar');
+  const mDayProgress = document.getElementById('mDayProgress');
+  const mGreeting = document.getElementById('mGreeting');
+
+  const sDay = document.getElementById('sDay');
+  const sTime = document.getElementById('sTime');
+  const sDate = document.getElementById('sDate');
+  const secRing = document.getElementById('secRing');
+  const statusTime = document.getElementById('statusTime');
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 70; // 439.82
+  let state = {
+    size: 'medium',
+    font: 'sculpt',
+    theme: 'dark',
+    format: 12,
+    view: 'studio',
+    wp: 'wp-aurora'
+  };
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getZoneAbbr() {
+    try {
+      const parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date());
+      const tz = parts.find(p => p.type === 'timeZoneName');
+      return tz ? tz.value : 'LOC';
+    } catch (e) {
+      return 'LOC';
+    }
+  }
+
+  function getDayOfYear(d) {
+    const start = new Date(d.getFullYear(), 0, 0);
+    const diff = d - start;
+    const oneDay = 1000 * 60 * 60 * 24;
+    return Math.floor(diff / oneDay);
+  }
+
+  function isLeapYear(y) {
+    return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+  }
+
+  function getGreeting(hour) {
+    if (hour < 5) return 'Late night';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    if (hour < 21) return 'Good evening';
+    return 'Good night';
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const rawH = now.getHours();
+    const mins = now.getMinutes();
+    const secs = now.getSeconds();
+    const ms = now.getMilliseconds();
+
+    const isPM = rawH >= 12;
+    const ampmText = isPM ? 'PM' : 'AM';
+    let displayH = rawH;
+    if (state.format === 12) {
+      displayH = rawH % 12 || 12;
+    }
+
+    const hourStr = state.format === 12 ? String(displayH) : pad(displayH);
+    const minStr = pad(mins);
+    const secStr = pad(secs);
+
+    const weekdayLong = now.toLocaleDateString(undefined, { weekday: 'long' });
+    const weekdayShort = now.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase();
+    const monthDay = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+    mWeekday.textContent = weekdayLong;
+    mDate.textContent = monthDay;
+    mZone.textContent = getZoneAbbr();
+    mHour.textContent = hourStr;
+    mMin.textContent = minStr;
+    mSec.textContent = secStr;
+    mAmpm.textContent = state.format === 12 ? ampmText : '24H';
+    mColon.classList.toggle('dim', secs % 2 === 1);
+
+    const exactSec = secs + ms / 1000;
+    const pct = (exactSec / 60) * 100;
+    secBar.style.width = `${pct.toFixed(2)}%`;
+
+    const offset = RING_CIRCUMFERENCE * (1 - exactSec / 60);
+    secRing.style.strokeDashoffset = offset.toFixed(2);
+
+    const doy = getDayOfYear(now);
+    const totalDays = isLeapYear(now.getFullYear()) ? 366 : 365;
+    mDayProgress.textContent = `Day ${doy} of ${totalDays}`;
+    mGreeting.textContent = getGreeting(rawH);
+
+    sDay.textContent = weekdayShort;
+    sTime.textContent = `${hourStr}:${minStr}`;
+    sDate.textContent = state.format === 12 ? `${monthDay} · ${ampmText}` : monthDay;
+    statusTime.textContent = `${hourStr}:${minStr}`;
+  }
+
+  function applyState() {
+    widget.classList.toggle('size-medium', state.size === 'medium');
+    widget.classList.toggle('size-small', state.size === 'small');
+    document.body.classList.toggle('light-mode', state.theme === 'light');
+    document.body.classList.remove('font-sculpt', 'font-editorial', 'font-minimal');
+    document.body.classList.add('font-' + state.font);
+    stage.classList.toggle('mode-studio', state.view === 'studio');
+    stage.classList.toggle('mode-home', state.view === 'home');
+
+    wallpaper.className = 'wallpaper ' + state.wp;
+
+    const sizeLabel = state.size === 'medium' ? 'Medium (4×2)' : 'Small (2×2)';
+    caption.textContent = `${sizeLabel} · Liquid Glass · Tap widget to switch size`;
+
+    document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active', b.dataset.size === state.size));
+    document.querySelectorAll('[data-font]').forEach(b => b.classList.toggle('active', b.dataset.font === state.font));
+    document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+    document.querySelectorAll('[data-format]').forEach(b => b.classList.toggle('active', Number(b.dataset.format) === state.format));
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
+    document.querySelectorAll('[data-wp]').forEach(b => b.classList.toggle('active', b.dataset.wp === state.wp));
+
+    updateClock();
+  }
+
+  // Control listeners
+  document.querySelectorAll('[data-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.size = btn.dataset.size;
+      applyState();
+    });
+  });
+
+  document.querySelectorAll('[data-font]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.font = btn.dataset.font;
+      applyState();
+    });
+  });
+
+  document.querySelectorAll('[data-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.theme = btn.dataset.theme;
+      if (state.theme === 'light' && state.wp === 'wp-aurora') {
+        state.wp = 'wp-pearl';
+      } else if (state.theme === 'dark' && state.wp === 'wp-pearl') {
+        state.wp = 'wp-aurora';
+      }
+      applyState();
+    });
+  });
+
+  document.querySelectorAll('[data-format]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.format = Number(btn.dataset.format);
+      applyState();
+    });
+  });
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.view = btn.dataset.view;
+      applyState();
+    });
+  });
+
+  document.querySelectorAll('[data-wp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.wp = btn.dataset.wp;
+      if (state.wp === 'wp-pearl') {
+        state.theme = 'light';
+      } else {
+        state.theme = 'dark';
+      }
+      applyState();
+    });
+  });
+
+  // Tap widget directly to toggle between Medium and Small
+  widget.addEventListener('click', () => {
+    state.size = state.size === 'medium' ? 'small' : 'medium';
+    applyState();
+  });
+
+  // Subtle 3D optical tilt & reactive sheen on hover
+  widget.addEventListener('pointermove', (e) => {
+    const rect = widget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - y) * 10;
+    const ry = (x - 0.5) * 12;
+    widget.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    sheen.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+    sheen.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+  });
+
+  widget.addEventListener('pointerleave', () => {
+    widget.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    sheen.style.setProperty('--mx', '28%');
+    sheen.style.setProperty('--my', '18%');
+  });
+
+  applyState();
+  setInterval(updateClock, 200);
+</script>
+</body>
+</html>
